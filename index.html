@@ -19,6 +19,32 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=IBM+Plex+Sans+KR:wght@400;500;600&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Zen+Kurenaido&text=English%E6%97%A5%E6%9C%AC%E8%AA%9E&display=swap" rel="stylesheet">
+<link rel="alternate" hreflang="ko" href="https://jxnseokk.github.io/?lang=ko">
+<link rel="alternate" hreflang="en" href="https://jxnseokk.github.io/?lang=en">
+<link rel="alternate" hreflang="ja" href="https://jxnseokk.github.io/?lang=ja">
+<link rel="alternate" hreflang="x-default" href="https://jxnseokk.github.io/">
+<script>
+/* 언어 고르기: 주소의 ?lang= → 지난번에 고른 것 → 기기 언어 순서. 한국어도 일본어도 아니면 영어 */
+(function(){
+  var ok = ["ko","en","ja"], l = null;
+  try { l = new URLSearchParams(location.search).get("lang"); } catch (e) {}
+  if (ok.indexOf(l) < 0) { try { l = localStorage.getItem("jx-lang"); } catch (e) { l = null; } }
+  if (ok.indexOf(l) < 0) {
+    var n = String((navigator.languages && navigator.languages[0]) || navigator.language || "ko").toLowerCase();
+    l = n.indexOf("ko") === 0 ? "ko" : n.indexOf("ja") === 0 ? "ja" : "en";
+  }
+  var d = document.documentElement; d.lang = l; d.setAttribute("data-lang", l);
+  /* 영어와 일본어 글씨는 그 언어로 볼 때만 내려받음 */
+  var fonts = {en:"family=Caveat:wght@500;600", ja:"family=IBM+Plex+Sans+JP:wght@400;500;600&family=Zen+Kurenaido"};
+  window.jxFont = function(x){
+    if (!fonts[x] || document.getElementById("font-" + x)) return;
+    var k = document.createElement("link"); k.id = "font-" + x; k.rel = "stylesheet";
+    k.href = "https://fonts.googleapis.com/css2?" + fonts[x] + "&display=swap"; document.head.appendChild(k);
+  };
+  window.jxFont(l);
+})();
+</script>
 <style>
 /* 계획: 갱지 수첩에 오려 붙인 스티커. 펜글씨는 본인 목소리, 인쇄 글씨는 정보. 크게 움직이는 건 스티커 하나뿐. */
 :root{
@@ -26,7 +52,11 @@
   --rule:#17161522; --grid:#1e46c91c; --tape:#cdbb788c; --sticker:#fffefa; --mark:#f2dc5d8a;
   --cast:#0000004d; --grain-invert:0; --grain-alpha:.16;
   --hand:"Nanum Pen Script","Gaegu",cursive; --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --hs:1; /* 손글씨 크기 배율: 글씨체마다 같은 px라도 크기가 달라서 맞춤 */
 }
+:root[data-lang="en"]{--hand:"Caveat","Nanum Pen Script",cursive; --hs:.9}
+:root[data-lang="ja"]{--hand:"Zen Kurenaido","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
+  --body:"IBM Plex Sans JP","IBM Plex Sans KR","Hiragino Sans","Yu Gothic",sans-serif; --hs:.66}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#17181a; --sheet:#212225; --ink:#eceae4; --pencil:#9c9a93; --pen:#8aa8ff;
   --rule:#eceae422; --grid:#8aa8ff1f; --tape:#b9a96a59; --sticker:#f1efe8; --mark:#f2dc5d33;
@@ -44,6 +74,8 @@ a{color:inherit}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--pen);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:root[data-lang="en"] body{word-break:normal;overflow-wrap:break-word}
+:root[data-lang="ja"] body{word-break:normal;line-break:strict}
 .page{max-width:1080px;margin:0 auto;padding:28px 18px 64px;position:relative}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -108,22 +140,39 @@ button,input{font:inherit;color:inherit}
 .mini svg{display:block;overflow:visible}
 .out a:hover .mini,.out a:focus-visible .mini{transform:rotate(calc(var(--r,-6deg)*-.5)) translateY(-3px) scale(1.07)}
 .sample{margin:22px 0 0;font-size:14px;line-height:1.55;max-width:34em}
+/* 언어: 종이에 적힌 셋 중 지금 보는 것에 펜으로 동그라미를 침 */
+.lang{display:flex;justify-content:flex-end;gap:2px;margin:-14px -10px 6px 0}
+.lang button{position:relative;appearance:none;border:0;background:none;cursor:pointer;min-height:44px;padding:9px 14px 9px;color:var(--pencil);white-space:nowrap}
+.lang button[lang="ko"]{font:400 26px/1 "Nanum Pen Script",cursive}
+.lang button[lang="en"]{font:600 23px/1 "Caveat","Nanum Pen Script",cursive}
+.lang button[lang="ja"]{font:400 18px/1 "Zen Kurenaido","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+.lang button[aria-pressed="true"]{color:var(--ink)}
+.lang button:hover{color:var(--pen)}
+.lang .ring{position:absolute;left:1px;top:4px;width:calc(100% - 2px);height:calc(100% - 8px);overflow:visible;pointer-events:none}
+.lang .ring path{fill:none;stroke:var(--pen);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke;
+  stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.6,0,.2,1)}
+.lang button[aria-pressed="true"] .ring path{stroke-dashoffset:0}
 .sample mark{background:linear-gradient(transparent 12%,var(--mark) 12% 92%,transparent 92%);color:inherit;padding:0 3px}
 </style>
 <header id="head">
+  <nav class="lang" id="lang" data-i18n-aria="lang" aria-label="언어">
+    <button type="button" lang="ko" data-lang="ko" aria-pressed="true">한국어<svg class="ring jit" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M15 31C2 19 22 6 50 5s45 8 41 21-25 15-47 14S8 32 10 20c1-6 8-11 17-13"/></svg></button>
+    <button type="button" lang="en" data-lang="en" aria-pressed="false">English<svg class="ring jit" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M20 34C4 26 8 8 40 5s56 4 52 19-30 17-52 15S6 30 9 18c2-6 10-10 20-11"/></svg></button>
+    <button type="button" lang="ja" data-lang="ja" aria-pressed="false">日本語<svg class="ring jit" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 28C3 15 26 5 52 6s42 9 38 21-26 13-48 12S7 31 11 19c2-5 7-9 15-11"/></svg></button>
+  </nav>
   <div class="top">
     <h1 class="name"><span class="boil">jxnseokk</span>
       <svg class="boil" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13c28-9 60-8 92-2s62 7 96 0 70-9 104 1"/></svg>
     </h1>
-    <div class="sizetag" aria-label="키 181, 몸무게 61"><b>181 / 61</b><span>키 / 몸무게</span></div>
+    <div class="sizetag" data-i18n-aria="size_aria" aria-label="키 181, 몸무게 61"><b>181 / 61</b><span data-i18n="size_note">키 / 몸무게</span></div>
   </div>
-  <p class="kr">옷 정보</p>
-  <p class="lede">영상에 나온 옷과 신발을 여기 모아 둡니다. 어느 브랜드인지, 얼마였는지, 어디서 파는지 한 장씩 적어요.</p>
+  <p class="kr" data-i18n="sub">옷 정보</p>
+  <p class="lede" data-i18n="lede">영상에 나온 옷과 신발을 여기 모아 둡니다. 어느 브랜드인지, 얼마였는지, 어디서 파는지 한 장씩 적어요.</p>
   <p class="out">
-    <a href="https://www.instagram.com/jxnseokk"><span class="mini" style="--r:-6deg"><svg class="jit" viewBox="28 50 184 150" width="49" height="40" aria-hidden="true"><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#ebe7da" d="M94 80V66c0-5 3-8 8-8h36c5 0 8 3 8 8v14Z"/><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#c9a676" d="M54 80v-8c0-3 2-5 5-5h16c3 0 5 2 5 5v8Z"/><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#33363a" d="M48 80h144c8 0 12 4 12 12v88c0 8-4 12-12 12H48c-8 0-12-4-12-12V92c0-8 4-12 12-12Z"/><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#ebe7da" d="M48 80h144c8 0 12 4 12 12v14H36V92c0-8 4-12 12-12Z"/><rect fill="#566179" x="50" y="88" width="24" height="10" rx="2"/><circle stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#ebe7da" cx="120" cy="146" r="40"/><circle stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#566179" cx="120" cy="146" r="25"/><circle fill="#2b3140" cx="120" cy="146" r="12"/><path fill="none" stroke="#f3f1ea" stroke-width="7" stroke-linecap="round" d="M104 134c4-6 9-9 15-10"/></svg></span>인스타그램</a>
-    <a href="https://www.youtube.com/@jxnseokk"><span class="mini" style="--r:5deg"><svg class="jit" viewBox="26 28 184 188" width="42" height="43" aria-hidden="true"><defs><clipPath id="kjbar"><path d="M48 104h144c6 0 9 3 9 9v15H39v-15c0-6 3-9 9-9Z"/></clipPath><clipPath id="kjarm"><rect x="39" y="74" width="164" height="26" rx="5"/></clipPath></defs><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#33363a" d="M48 104h144c6 0 9 3 9 9v86c0 6-3 9-9 9H48c-6 0-9-3-9-9v-86c0-6 3-9 9-9Z"/><path fill="#ebe7da" d="M48 104h144c6 0 9 3 9 9v15H39v-15c0-6 3-9 9-9Z"/><g clip-path="url(#kjbar)"><path stroke="#141414" stroke-width="15" d="M60 136 44 96M98 136 82 96M136 136 120 96M174 136 158 96M212 136 196 96"/></g><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M48 104h144c6 0 9 3 9 9v15H39v-15c0-6 3-9 9-9Z"/><g transform="rotate(-14 44 100)"><rect fill="#ebe7da" x="39" y="74" width="164" height="26" rx="5"/><g clip-path="url(#kjarm)"><path stroke="#141414" stroke-width="15" d="M52 108l16-42M90 108l16-42M128 108l16-42M166 108l16-42"/></g><rect stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" x="39" y="74" width="164" height="26" rx="5"/></g><path fill="none" stroke="#ebe7da" stroke-width="9" stroke-linecap="round" d="M62 158h116M62 184h66"/></svg></span>유튜브</a>
+    <a href="https://www.instagram.com/jxnseokk"><span class="mini" style="--r:-6deg"><svg class="jit" viewBox="28 50 184 150" width="49" height="40" aria-hidden="true"><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#ebe7da" d="M94 80V66c0-5 3-8 8-8h36c5 0 8 3 8 8v14Z"/><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#c9a676" d="M54 80v-8c0-3 2-5 5-5h16c3 0 5 2 5 5v8Z"/><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#33363a" d="M48 80h144c8 0 12 4 12 12v88c0 8-4 12-12 12H48c-8 0-12-4-12-12V92c0-8 4-12 12-12Z"/><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#ebe7da" d="M48 80h144c8 0 12 4 12 12v14H36V92c0-8 4-12 12-12Z"/><rect fill="#566179" x="50" y="88" width="24" height="10" rx="2"/><circle stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#ebe7da" cx="120" cy="146" r="40"/><circle stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#566179" cx="120" cy="146" r="25"/><circle fill="#2b3140" cx="120" cy="146" r="12"/><path fill="none" stroke="#f3f1ea" stroke-width="7" stroke-linecap="round" d="M104 134c4-6 9-9 15-10"/></svg></span><span data-i18n="insta">인스타그램</span></a>
+    <a href="https://www.youtube.com/@jxnseokk"><span class="mini" style="--r:5deg"><svg class="jit" viewBox="26 28 184 188" width="42" height="43" aria-hidden="true"><defs><clipPath id="kjbar"><path d="M48 104h144c6 0 9 3 9 9v15H39v-15c0-6 3-9 9-9Z"/></clipPath><clipPath id="kjarm"><rect x="39" y="74" width="164" height="26" rx="5"/></clipPath></defs><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="#33363a" d="M48 104h144c6 0 9 3 9 9v86c0 6-3 9-9 9H48c-6 0-9-3-9-9v-86c0-6 3-9 9-9Z"/><path fill="#ebe7da" d="M48 104h144c6 0 9 3 9 9v15H39v-15c0-6 3-9 9-9Z"/><g clip-path="url(#kjbar)"><path stroke="#141414" stroke-width="15" d="M60 136 44 96M98 136 82 96M136 136 120 96M174 136 158 96M212 136 196 96"/></g><path stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" d="M48 104h144c6 0 9 3 9 9v15H39v-15c0-6 3-9 9-9Z"/><g transform="rotate(-14 44 100)"><rect fill="#ebe7da" x="39" y="74" width="164" height="26" rx="5"/><g clip-path="url(#kjarm)"><path stroke="#141414" stroke-width="15" d="M52 108l16-42M90 108l16-42M128 108l16-42M166 108l16-42"/></g><rect stroke="#141414" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" fill="none" x="39" y="74" width="164" height="26" rx="5"/></g><path fill="none" stroke="#ebe7da" stroke-width="9" stroke-linecap="round" d="M62 158h116M62 184h66"/></svg></span><span data-i18n="youtube">유튜브</span></a>
   </p>
-  <p class="sample" id="sample" hidden><mark>지금은 예시예요.</mark> 브랜드와 가격, 영상 제목은 자리만 잡아 둔 값이고, 첫 영상을 올릴 때 실제 정보로 바꿉니다.</p>
+  <p class="sample" id="sample" data-i18n-html="sample" hidden><mark>지금은 예시예요.</mark> 브랜드와 가격, 영상 제목은 자리만 잡아 둔 값이고, 첫 영상을 올릴 때 실제 정보로 바꿉니다.</p>
 </header>
 
 <style>
@@ -152,16 +201,16 @@ button,input{font:inherit;color:inherit}
   <div class="find-row">
     <label class="search">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l5 5"/></svg>
-      <span class="vh">기록에서 찾기</span>
+      <span class="vh" data-i18n="search">기록에서 찾기</span>
       <input id="q" type="search" placeholder="브랜드나 제품 이름" autocomplete="off" enterkeyhint="search">
     </label>
-    <div class="seg" role="group" aria-label="보는 방식">
-      <button type="button" id="see-products" aria-pressed="true">제품으로</button>
-      <button type="button" id="see-videos" aria-pressed="false">영상으로</button>
+    <div class="seg" role="group" data-i18n-aria="view" aria-label="보는 방식">
+      <button type="button" id="see-products" aria-pressed="true" data-i18n="by_item">제품으로</button>
+      <button type="button" id="see-videos" aria-pressed="false" data-i18n="by_video">영상으로</button>
     </div>
   </div>
   <div class="find-sub">
-    <div class="tabs" id="tabs" role="group" aria-label="종류로 골라 보기"></div>
+    <div class="tabs" id="tabs" role="group" data-i18n-aria="kinds" aria-label="종류로 골라 보기"></div>
     <p class="tally" id="tally"></p>
   </div>
 </div>
@@ -195,13 +244,13 @@ button,input{font:inherit;color:inherit}
 .wob,.lit{width:100%;height:100%}
 .stage.held .lit{filter:brightness(calc(1 + var(--tx,0)*.07 - var(--ty,0)*.06))}
 .memo{padding:0;transform:translateZ(84px);pointer-events:none}
-.memo p{position:absolute;margin:0;font:400 35px/1 var(--hand);color:var(--pen);white-space:nowrap;transform:rotate(var(--mr,-5deg))}
+.memo p{position:absolute;margin:0;font:400 calc(35px*var(--hs))/1 var(--hand);color:var(--pen);white-space:nowrap;transform:rotate(var(--mr,-5deg))}
 .memo svg{position:absolute;width:46px;height:32px;overflow:visible}
 .memo path{fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .memo.tr p{right:7%;top:6%} .memo.tr svg{right:26%;top:18%;transform:scaleX(-1) rotate(8deg)}
 .memo.bl p{left:7%;bottom:7%} .memo.bl svg{left:32%;bottom:19%;transform:rotate(190deg)}
 .memo.tl p{left:8%;top:6%} .memo.tl svg{left:28%;top:18%;transform:rotate(6deg)}
-.num{position:absolute;z-index:2;right:14px;bottom:10px;font:400 34px/1 var(--hand);color:var(--pencil)}
+.num{position:absolute;z-index:2;right:14px;bottom:10px;font:400 calc(34px*var(--hs))/1 var(--hand);color:var(--pencil)}
 .info{padding:16px 18px 18px}
 .brand{margin:0;font-size:13px;font-weight:500;color:var(--pencil)}
 .title{margin:2px 0 12px;font-size:19px;font-weight:600;line-height:1.35;text-wrap:balance}
@@ -209,7 +258,7 @@ button,input{font:inherit;color:inherit}
 .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:7px 0;border-top:1px solid var(--rule)}
 .rows dt{color:var(--pencil);flex:none}
 .rows dd{margin:0;font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-.vchip{appearance:none;border:0;background:none;padding:0 0 0 10px;font:400 31px/.9 var(--hand);color:var(--pen);cursor:pointer;
+.vchip{appearance:none;border:0;background:none;padding:0 0 0 10px;font:400 calc(31px*var(--hs))/.9 var(--hand);color:var(--pen);cursor:pointer;
   text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .btn{display:block;text-align:center;font:500 15px/1.2 var(--body);padding:12px 8px;border:1.5px solid var(--ink);border-radius:2px;text-decoration:none}
@@ -219,14 +268,14 @@ span.btn{border-style:dashed;border-color:var(--rule);color:var(--pencil)}
 .leaf.next{background:none;box-shadow:none;border:1.5px dashed var(--rule)}
 .leaf.next::before{display:none}
 .leaf.next .stage{border-bottom:0;cursor:default;aspect-ratio:1/.72}
-.leaf.next p{position:absolute;inset:0;margin:0;display:grid;place-items:center;font:400 34px/1 var(--hand);color:var(--pencil)}
+.leaf.next p{position:absolute;inset:0;margin:0;display:grid;place-items:center;font:400 calc(34px*var(--hs))/1 var(--hand);color:var(--pencil)}
 .none{margin:0;padding:36px 0 60px;color:var(--pencil);max-width:28em}
 .none b{color:var(--ink);font-weight:600}
 
 /* 영상으로 보기: 영상 한 편이 한 묶음 */
 .vid{display:grid;grid-template-columns:1fr;gap:24px;padding:30px 0 50px;border-top:1.5px dashed var(--rule);scroll-margin-top:120px}
 .vid:first-child{border-top:0;padding-top:6px}
-.vhead .vno{margin:0;font:400 62px/.85 var(--hand);color:var(--pen);display:inline-block}
+.vhead .vno{margin:0;font:400 calc(62px*var(--hs))/.85 var(--hand);color:var(--pen);display:inline-block}
 .vhead h2{margin:10px 0 2px;font-size:18px;font-weight:600;line-height:1.4;text-wrap:balance}
 .vhead .when{margin:0 0 14px;font-size:14px;color:var(--pencil)}
 .vgo{display:flex;flex-wrap:wrap;gap:8px}
@@ -241,8 +290,8 @@ span.btn{border-style:dashed;border-color:var(--rule);color:var(--pencil)}
 <main id="list" class="first" aria-live="polite"></main>
 
 <footer class="foot">
-  <p>가격은 살 때 기준이라 지금과 다를 수 있어요.</p>
-  <p><a href="#top">맨 위로</a></p>
+  <p data-i18n="foot">가격은 살 때 기준이라 지금과 다를 수 있어요.</p>
+  <p><a href="#top" data-i18n="to_top">맨 위로</a></p>
 </footer>
 
 </div>
@@ -253,8 +302,74 @@ const KJ = window.KJ || {videos:[], products:[], sample:false};
 const V = KJ.videos, P = KJ.products;
 const vById = Object.fromEntries(V.map((v, i) => [v.id, Object.assign(v, {no: i + 1})]));
 P.forEach((p, i) => { p.no = i + 1; });
-const KINDS = [["all","전체"],["outer","아우터"],["top","상의"],["bottom","하의"],["shoes","신발"],["etc","그 외"]];
+const KINDS = ["all","outer","top","bottom","shoes","etc"];
 const state = {view:"products", kind:"all", q:""};
+
+/* ── 세 가지 언어 ─────────────────────────────────────────────
+   화면에 고정으로 나오는 문구는 여기 I18N에 있고, 제품과 영상 내용은 data.js에 있습니다. */
+const LANGS = ["ko","en","ja"];
+let lang = LANGS.includes(document.documentElement.getAttribute("data-lang")) ? document.documentElement.getAttribute("data-lang") : "ko";
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const I18N = {
+  ko: {
+    title:"jxnseokk | 옷 정보", desc:"준석 영상에 나온 옷과 신발 정보. 브랜드, 가격, 파는 곳을 한 장씩 적어 둡니다.",
+    lang:"언어", size_aria:"키 181, 몸무게 61", size_note:"키 / 몸무게", sub:"옷 정보",
+    lede:"영상에 나온 옷과 신발을 여기 모아 둡니다. 어느 브랜드인지, 얼마였는지, 어디서 파는지 한 장씩 적어요.",
+    insta:"인스타그램", youtube:"유튜브",
+    sample:"<mark>지금은 예시예요.</mark> 브랜드와 가격, 영상 제목은 자리만 잡아 둔 값이고, 첫 영상을 올릴 때 실제 정보로 바꿉니다.",
+    search:"기록에서 찾기", search_ph:"브랜드나 제품 이름", view:"보는 방식", by_item:"제품으로", by_video:"영상으로", kinds:"종류로 골라 보기",
+    k_all:"전체", k_outer:"아우터", k_top:"상의", k_bottom:"하의", k_shoes:"신발", k_etc:"그 외",
+    tally:(p, v) => `옷 ${p}개, 영상 ${v}편`,
+    not_yet:"아직 올리기 전", posted:(y, m) => `${y}년 ${m}월에 올림`, group:(w, n) => `${w}, 제품 ${n}개`,
+    watch:"영상 보기", watch_soon:"영상 준비 중", shop:"파는 곳 열기", shop_soon:"링크 준비 중",
+    seen_in:"나온 영상", video_n:n => `영상 ${n}`, video_n_aria:n => `영상 ${n} 묶음 보기`, no:n => `${n}번`,
+    price:"가격", place:"산 곳", size:"입는 사이즈",
+    none_q:w => `<b>‘${w}’</b>(으)로 찾은 기록이 없어요. 브랜드나 제품 이름을 다르게 적어 보세요.`, none_kind:"이 종류는 아직 기록이 없어요.",
+    next:"다음 영상에서", on_insta:"인스타에서 보기", on_youtube:"유튜브에서 보기",
+    foot:"가격은 살 때 기준이라 지금과 다를 수 있어요.", to_top:"맨 위로",
+    art_jacket:"아우터 그림", art_shirt:"셔츠 그림", art_shoe:"신발 그림", art_tag:"가격표 그림"
+  },
+  en: {
+    title:"jxnseokk | Outfit details", desc:"Clothes and shoes from Junseok's videos, with the brand, the price and where to buy each one.",
+    lang:"Language", size_aria:"Height 181 cm, weight 61 kg", size_note:"height / weight", sub:"Outfit details",
+    lede:"Everything I wear in my videos, in one place. Each card has the brand, the price and where to buy it.",
+    insta:"Instagram", youtube:"YouTube",
+    sample:"<mark>These are samples.</mark> Brands, prices and video titles are placeholders until the first video goes up.",
+    search:"Search the list", search_ph:"Brand or item name", view:"View", by_item:"By item", by_video:"By video", kinds:"Filter by type",
+    k_all:"All", k_outer:"Outerwear", k_top:"Tops", k_bottom:"Bottoms", k_shoes:"Shoes", k_etc:"Other",
+    tally:(p, v) => `${p} ${p === 1 ? "item" : "items"}, ${v} ${v === 1 ? "video" : "videos"}`,
+    not_yet:"Not posted yet", posted:(y, m) => `Posted ${MON[m - 1]} ${y}`, group:(w, n) => `${w}, ${n} ${n === 1 ? "item" : "items"}`,
+    watch:"Watch video", watch_soon:"Video coming soon", shop:"Where to buy", shop_soon:"Link coming soon",
+    seen_in:"Seen in", video_n:n => `Video ${n}`, video_n_aria:n => `Show items from video ${n}`, no:n => `No. ${n}`,
+    price:"Price", place:"Bought at", size:"Size I wear",
+    none_q:w => `Nothing found for <b>‘${w}’</b>. Try a different brand or item name.`, none_kind:"Nothing in this category yet.",
+    next:"Next video", on_insta:"Watch on Instagram", on_youtube:"Watch on YouTube",
+    foot:"Prices are what I paid and may have changed.", to_top:"Back to top",
+    art_jacket:"Jacket illustration", art_shirt:"Shirt illustration", art_shoe:"Shoe illustration", art_tag:"Price tag illustration"
+  },
+  ja: {
+    title:"jxnseokk | 着用アイテム", desc:"ジュンソクの動画に出てきた服と靴の情報。ブランド、値段、買える場所を一枚ずつまとめています。",
+    lang:"言語", size_aria:"身長181cm、体重61kg", size_note:"身長 / 体重", sub:"着用アイテム",
+    lede:"動画で着た服と靴をここにまとめています。ブランド、値段、買える場所を一枚ずつ書いています。",
+    insta:"Instagram", youtube:"YouTube",
+    sample:"<mark>今はサンプルです。</mark>ブランドや値段、動画のタイトルは仮のもので、最初の動画を上げるときに実際の情報に差し替えます。",
+    search:"リストから探す", search_ph:"ブランド名など", view:"表示方法", by_item:"アイテム別", by_video:"動画別", kinds:"種類で絞り込む",
+    k_all:"すべて", k_outer:"アウター", k_top:"トップス", k_bottom:"ボトムス", k_shoes:"シューズ", k_etc:"その他",
+    tally:(p, v) => `アイテム${p}点、動画${v}本`,
+    not_yet:"まだ投稿前", posted:(y, m) => `${y}年${m}月に投稿`, group:(w, n) => `${w}、アイテム${n}点`,
+    watch:"動画を見る", watch_soon:"動画は準備中", shop:"販売ページへ", shop_soon:"リンクは準備中",
+    seen_in:"登場した動画", video_n:n => `動画${n}`, video_n_aria:n => `動画${n}のアイテムを見る`, no:n => `No.${n}`,
+    price:"値段", place:"買った場所", size:"着用サイズ",
+    none_q:w => `<b>「${w}」</b>に合うものが見つかりません。別のブランド名やアイテム名で試してください。`, none_kind:"この種類はまだありません。",
+    next:"次の動画で", on_insta:"Instagramで見る", on_youtube:"YouTubeで見る",
+    foot:"値段は買ったときのもので、今とは違うことがあります。", to_top:"一番上へ",
+    art_jacket:"アウターのイラスト", art_shirt:"シャツのイラスト", art_shoe:"靴のイラスト", art_tag:"値札のイラスト"
+  }
+};
+/* t: 고정 문구, L: data.js 값(글자 하나이거나 {ko, en, ja} 묶음)에서 지금 언어 것, every: 검색용으로 모든 언어 */
+const t = (k, ...a) => { const v = (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.ko[k]; return typeof v === "function" ? v(...a) : v; };
+const L = x => (x && typeof x === "object") ? (x[lang] ?? x.ko ?? x.en ?? Object.values(x)[0] ?? "") : (x ?? "");
+const every = x => (x && typeof x === "object") ? Object.values(x).join(" ") : (x ?? "");
 
 const O = 'stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
 const ART = {
@@ -288,42 +403,44 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 
 const list = document.getElementById("list"), tabs = document.getElementById("tabs"), tally = document.getElementById("tally");
 const q = document.getElementById("q"), seeP = document.getElementById("see-products"), seeV = document.getElementById("see-videos");
+const langNav = document.getElementById("lang");
 if (KJ.sample) document.getElementById("sample").hidden = false;
 
 function vidsOf(p){ return (p.videos || []).map(id => vById[id]).filter(Boolean); }
 function watch(v){ return v.insta || v.youtube || null; }
-function hay(p){ return [p.brand, p.title, p.place, p.memo, ...vidsOf(p).map(v => v.title)].join(" ").toLowerCase(); }
+function hay(p){ return [p.brand, p.title, p.place, p.memo, ...vidsOf(p).map(v => v.title)].map(every).join(" ").toLowerCase(); }
 function hit(p){ return (state.kind === "all" || p.kind === state.kind) && (!state.q || hay(p).includes(state.q)); }
-function when(v){ if (!v.date) return "아직 올리기 전"; const [y, m] = v.date.split("-"); return `${y}년 ${Number(m)}월에 올림`; }
+function when(v){ if (!v.date) return t("not_yet"); const [y, m] = v.date.split("-"); return t("posted", y, Number(m)); }
 
 function picture(p){
-  if (p.img) return `<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`;
-  return ART[p.art] || ART.tag;
+  if (p.img) return `<img src="${esc(p.img)}" alt="${esc(L(p.title))}" loading="lazy" decoding="async">`;
+  const art = ART[p.art] ? p.art : "tag";
+  return ART[art].replace(/aria-label="[^"]*"/, `aria-label="${esc(t("art_" + art))}"`);
 }
 function leaf(p, i, withVideos){
   const pic = picture(p), vs = vidsOf(p);
   const tilt = [-1.1, .8, -.5, 1.2, -.9, .6][i % 6], tx = [38, 62, 50, 30, 66, 46][i % 6];
   const url = vs.map(watch).find(Boolean);
-  const video = url ? `<a class="btn main" href="${esc(url)}">영상 보기</a>` : `<span class="btn">영상 준비 중</span>`;
-  const shop = p.shop ? `<a class="btn" href="${esc(p.shop)}">파는 곳 열기</a>` : `<span class="btn">링크 준비 중</span>`;
+  const video = url ? `<a class="btn main" href="${esc(url)}">${t("watch")}</a>` : `<span class="btn">${t("watch_soon")}</span>`;
+  const shop = p.shop ? `<a class="btn" href="${esc(p.shop)}">${t("shop")}</a>` : `<span class="btn">${t("shop_soon")}</span>`;
   const chips = withVideos && vs.length
-    ? `<div><dt>나온 영상</dt><dd>${vs.map(v => `<button type="button" class="vchip" data-v="${v.id}" aria-label="영상 ${v.no} 묶음 보기">영상 ${v.no}</button>`).join("")}</dd></div>` : "";
+    ? `<div><dt>${t("seen_in")}</dt><dd>${vs.map(v => `<button type="button" class="vchip" data-v="${v.id}" aria-label="${esc(t("video_n_aria", v.no))}">${t("video_n", v.no)}</button>`).join("")}</dd></div>` : "";
   return `<article class="leaf" style="--r:${tilt}deg;--tapex:${tx}%;--taper:${-tilt * 2.4}deg;--i:${i};--d:${-i * 1.7}s">
     <div class="stage" data-tilt>
       <div class="sway"><div class="scene">
         <div class="plane cast" aria-hidden="true">${pic.replace(/role="img" aria-label="[^"]*"/, "").replace(/alt="[^"]*"/, 'alt=""')}</div>
         <div class="plane stuck"><div class="cut"><div class="wob"><div class="lit">${pic}</div></div></div></div>
-        ${p.memo ? `<div class="plane memo ${p.pos || "tr"}" style="--mr:${p.pos === "bl" ? 4 : -5}deg"><p>${esc(p.memo)}</p>${ARROW}</div>` : ""}
+        ${p.memo ? `<div class="plane memo ${p.pos || "tr"}" style="--mr:${p.pos === "bl" ? 4 : -5}deg"><p>${esc(L(p.memo))}</p>${ARROW}</div>` : ""}
       </div></div>
-      <span class="num" aria-hidden="true">${p.no}번</span>
+      <span class="num" aria-hidden="true">${t("no", p.no)}</span>
     </div>
     <div class="info">
-      <p class="brand">${esc(p.brand)}</p>
-      <h3 class="title">${esc(p.title)}</h3>
+      <p class="brand">${esc(L(p.brand))}</p>
+      <h3 class="title">${esc(L(p.title))}</h3>
       <dl class="rows">
-        <div><dt>가격</dt><dd>${esc(p.price)}</dd></div>
-        <div><dt>산 곳</dt><dd>${esc(p.place)}</dd></div>
-        <div><dt>입는 사이즈</dt><dd>${esc(p.size)}</dd></div>
+        <div><dt>${t("price")}</dt><dd>${esc(L(p.price))}</dd></div>
+        <div><dt>${t("place")}</dt><dd>${esc(L(p.place))}</dd></div>
+        <div><dt>${t("size")}</dt><dd>${esc(L(p.size))}</dd></div>
         ${chips}
       </dl>
       <div class="go">${video}${shop}</div>
@@ -332,31 +449,31 @@ function leaf(p, i, withVideos){
 }
 function nothing(){
   return state.q
-    ? `<p class="none"><b>‘${esc(q.value.trim())}’</b>(으)로 찾은 기록이 없어요. 브랜드나 제품 이름을 다르게 적어 보세요.</p>`
-    : `<p class="none">이 종류는 아직 기록이 없어요.</p>`;
+    ? `<p class="none">${t("none_q", esc(q.value.trim()))}</p>`
+    : `<p class="none">${t("none_kind")}</p>`;
 }
 function drawProducts(){
   const found = P.filter(hit).reverse();
   if (!found.length) return nothing();
   const plain = state.kind === "all" && !state.q;
-  return `<div class="shelf">${found.map((p, i) => leaf(p, i, true)).join("")}${plain ? `<div class="leaf next"><div class="stage"><p>다음 영상에서</p></div></div>` : ""}</div>`;
+  return `<div class="shelf">${found.map((p, i) => leaf(p, i, true)).join("")}${plain ? `<div class="leaf next"><div class="stage"><p>${t("next")}</p></div></div>` : ""}</div>`;
 }
 function drawVideos(){
   const groups = [...V].reverse().map(v => {
     const mine = P.filter(p => (p.videos || []).includes(v.id));
-    const titleHit = state.q && v.title.toLowerCase().includes(state.q);
+    const titleHit = state.q && every(v.title).toLowerCase().includes(state.q);
     const items = mine.filter(p => (state.kind === "all" || p.kind === state.kind) && (titleHit || !state.q || hay(p).includes(state.q)));
     return {v, items};
   }).filter(g => g.items.length);
   if (!groups.length) return nothing();
   return groups.map(({v, items}) => {
-    const links = [v.insta && `<a class="btn main" href="${esc(v.insta)}">인스타에서 보기</a>`, v.youtube && `<a class="btn" href="${esc(v.youtube)}">유튜브에서 보기</a>`].filter(Boolean).join("")
-      || `<span class="btn">영상 준비 중</span>`;
+    const links = [v.insta && `<a class="btn main" href="${esc(v.insta)}">${t("on_insta")}</a>`, v.youtube && `<a class="btn" href="${esc(v.youtube)}">${t("on_youtube")}</a>`].filter(Boolean).join("")
+      || `<span class="btn">${t("watch_soon")}</span>`;
     return `<section class="vid" id="${v.id}" aria-labelledby="${v.id}-t">
       <div class="vhead">
-        <p class="vno boil">영상 ${v.no}</p>
-        <h2 id="${v.id}-t">${esc(v.title)}</h2>
-        <p class="when">${when(v)}, 제품 ${items.length}개</p>
+        <p class="vno boil">${t("video_n", v.no)}</p>
+        <h2 id="${v.id}-t">${esc(L(v.title))}</h2>
+        <p class="when">${t("group", when(v), items.length)}</p>
         <div class="vgo">${links}</div>
       </div>
       <div class="shelf">${items.map((p, i) => leaf(p, i, false)).join("")}</div>
@@ -370,11 +487,11 @@ function draw(){
   list.querySelectorAll(".leaf, .vid").forEach(el => seen.observe(el));
 }
 function drawTabs(){
-  tabs.innerHTML = KINDS.map(([k, label]) => {
+  tabs.innerHTML = KINDS.map(k => {
     const n = k === "all" ? P.length : P.filter(p => p.kind === k).length;
-    return n || k === "all" ? `<button class="tab" type="button" data-kind="${k}" aria-pressed="${k === state.kind}">${label}<small>${n}</small></button>` : "";
+    return n || k === "all" ? `<button class="tab" type="button" data-kind="${k}" aria-pressed="${k === state.kind}">${t("k_" + k)}<small>${n}</small></button>` : "";
   }).join("");
-  tally.textContent = `옷 ${P.length}개, 영상 ${V.length}편`;
+  tally.textContent = t("tally", P.length, V.length);
   seeP.setAttribute("aria-pressed", state.view === "products");
   seeV.setAttribute("aria-pressed", state.view === "videos");
 }
@@ -430,6 +547,29 @@ function bind(stage){
   ["pointerleave","pointerup","pointercancel"].forEach(t => stage.addEventListener(t, rest));
 }
 
+/* 고정 문구를 지금 언어로 바꿔 끼움 */
+function applyStatic(){
+  document.title = t("title");
+  const md = document.querySelector('meta[name="description"]'); if (md) md.content = t("desc");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  q.placeholder = t("search_ph");
+  langNav.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+function setLang(l){
+  if (!LANGS.includes(l) || l === lang) return;
+  lang = l;
+  const d = document.documentElement; d.lang = l; d.setAttribute("data-lang", l);
+  if (window.jxFont) window.jxFont(l);
+  try { localStorage.setItem("jx-lang", l); } catch (e) {}
+  /* 주소에 ?lang= 이 붙어 있었다면, 직접 고른 쪽이 이기도록 뗌 */
+  try { const u = new URL(location.href); if (u.searchParams.has("lang")) { u.searchParams.delete("lang"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) {}
+  applyStatic(); drawTabs(); draw();
+}
+langNav.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
+
+applyStatic();
 drawTabs();
 if (!route()) draw();
 setTimeout(() => list.classList.remove("first"), 1600);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>없는 쪽 | jxnseokk</title>
+<title>jxnseokk</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,9 +22,26 @@ a:focus-visible{outline:2.5px solid var(--pen);outline-offset:3px}
 </head>
 <body>
 <main>
-  <h1>이 쪽은 비어 있어요</h1>
-  <p>주소가 바뀌었거나 잘못 적힌 것 같아요. 옷 정보는 첫 쪽에 다 모여 있습니다.</p>
-  <a href="/">옷 정보로 가기</a>
+  <h1 id="h">이 쪽은 비어 있어요</h1>
+  <p id="p">주소가 바뀌었거나 잘못 적힌 것 같아요. 옷 정보는 첫 쪽에 다 모여 있습니다.</p>
+  <a id="a" href="/">옷 정보로 가기</a>
 </main>
+<script>
+/* 첫 쪽과 같은 순서로 언어를 고름: 지난번에 고른 것 → 기기 언어 */
+(function(){
+  var T = {
+    en: ["This page is blank", "The address may have changed or been mistyped. Everything is on the first page.", "Go to outfit details", '"Caveat",cursive', "family=Caveat:wght@600"],
+    ja: ["このページは空です", "アドレスが変わったか、間違っているようです。アイテムは最初のページにまとめています。", "着用アイテムへ", '"Zen Kurenaido",sans-serif', "family=Zen+Kurenaido"]
+  }, l = null;
+  try { l = localStorage.getItem("jx-lang"); } catch (e) {}
+  if (["ko","en","ja"].indexOf(l) < 0) { var n = String(navigator.language || "ko").toLowerCase(); l = n.indexOf("ko") === 0 ? "ko" : n.indexOf("ja") === 0 ? "ja" : "en"; }
+  document.documentElement.lang = l;
+  if (!T[l]) return;
+  var k = document.createElement("link"); k.rel = "stylesheet"; k.href = "https://fonts.googleapis.com/css2?" + T[l][4] + "&display=swap"; document.head.appendChild(k);
+  var h = document.getElementById("h"); h.textContent = T[l][0]; h.style.fontFamily = T[l][3]; if (l === "ja") h.style.fontSize = "40px";
+  document.getElementById("p").textContent = T[l][1]; document.getElementById("a").textContent = T[l][2];
+  document.body.style.wordBreak = "normal";
+})();
+</script>
 </body>
 </html>
