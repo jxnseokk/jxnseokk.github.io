@@ -75,7 +75,7 @@ button,input{font:inherit;color:inherit}
 :focus-visible{outline:2.5px solid var(--pen);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 :root[data-lang="en"] body{word-break:normal;overflow-wrap:break-word}
-:root[data-lang="ja"] body{word-break:normal;line-break:strict}
+:root[data-lang="ja"] body{word-break:normal;word-break:auto-phrase;line-break:strict}
 .page{max-width:1080px;margin:0 auto;padding:28px 18px 64px;position:relative}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -152,6 +152,18 @@ button,input{font:inherit;color:inherit}
 .lang .ring path{fill:none;stroke:var(--pen);stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke;
   stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s cubic-bezier(.6,0,.2,1)}
 .lang button[aria-pressed="true"] .ring path{stroke-dashoffset:0}
+/* 폰: 사이즈 표를 글 옆에 붙여서 옷이 더 빨리 보이게 하고, 누르는 곳은 손가락 크기로 */
+@media (max-width:560px){
+  .top{display:contents}
+  .name{width:fit-content}
+  .sizetag{float:right;margin:12px 2px 8px 16px;padding:11px 14px 10px;shape-outside:margin-box}
+  .sizetag b{font-size:24px}
+  .sizetag span{font-size:11px;margin-top:5px}
+  .sizetag::after{width:46px;height:17px;margin-left:-23px;top:-9px}
+  .kr{margin-top:12px}
+  .out{clear:both;margin-top:16px}
+  .sample{margin-top:16px}
+}
 .sample mark{background:linear-gradient(transparent 12%,var(--mark) 12% 92%,transparent 92%);color:inherit;padding:0 3px}
 </style>
 <header id="head">
@@ -196,6 +208,7 @@ button,input{font:inherit;color:inherit}
 .tab[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .tally{flex:none;margin:0;font-size:13px;color:var(--pencil);white-space:nowrap}
 @media (max-width:520px){.tally{display:none}}
+@media (max-width:560px){.find{margin-top:24px}.seg button{padding:11px 12px}.tab{padding:11px 13px}}
 </style>
 <div class="find">
   <div class="find-row">
