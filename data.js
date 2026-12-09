@@ -36,43 +36,24 @@
 window.KJ = {
 
   /* true 로 두면 "지금은 예시예요" 안내가 보입니다. 실제 정보로 바꾼 뒤 false 로 고치세요. */
-  sample: true,
+  sample: false,
 
   videos: [
     { id: "v1", date: null, insta: null, youtube: null,
-      title: { ko: "일본에서 온 옷 1, 친구가 사다 준 아우터", en: "From Japan 1: the jacket a friend brought back", ja: "日本から来た服 1、友達が買ってきてくれたアウター" } },
-    { id: "v2", date: null, insta: null, youtube: null,
-      title: { ko: "일본에서 온 옷 2, 고베에서 산 셔츠", en: "From Japan 2: the shirt I bought in Kobe", ja: "日本から来た服 2、神戸で買ったシャツ" } },
-    { id: "v3", date: null, insta: null, youtube: null,
-      title: { ko: "일본에서 온 옷 3, 고베에서 산 신발", en: "From Japan 3: the shoes I bought in Kobe", ja: "日本から来た服 3、神戸で買った靴" } }
+      title: { ko: "크롬하츠 써멀 롱슬리브", en: "Chrome Hearts thermal long sleeve", ja: "クロムハーツ サーマル ロングスリーブ" } }
   ],
 
   products: [
-    { kind: "outer", img: null, art: "jacket",
-      brand: { ko: "브랜드 이름", en: "Brand name", ja: "ブランド名" },
-      title: { ko: "친구가 일본에서 사다 준 아우터", en: "The jacket a friend brought back from Japan", ja: "友達が日本で買ってきてくれたアウター" },
-      price: "¥00,000",
-      place: { ko: "일본", en: "Japan", ja: "日本" },
-      size:  { ko: "미정", en: "TBD", ja: "未定" },
-      memo:  { ko: "친구가 사다 줌", en: "from a friend", ja: "友達のおみやげ" },
-      pos: "tr", videos: ["v1"], shop: null },
-
     { kind: "top", img: null, art: "shirt",
-      brand: { ko: "브랜드 이름", en: "Brand name", ja: "ブランド名" },
-      title: { ko: "고베에서 산 셔츠", en: "The shirt I bought in Kobe", ja: "神戸で買ったシャツ" },
-      price: "¥0,000",
-      place: { ko: "고베", en: "Kobe", ja: "神戸" },
-      size:  { ko: "미정", en: "TBD", ja: "未定" },
-      memo:  { ko: "고베에서 삼", en: "got it in Kobe", ja: "神戸で購入" },
-      pos: "bl", videos: ["v2"], shop: null },
-
-    { kind: "shoes", img: null, art: "shoe",
-      brand: { ko: "브랜드 이름", en: "Brand name", ja: "ブランド名" },
-      title: { ko: "고베에서 산 신발", en: "The shoes I bought in Kobe", ja: "神戸で買った靴" },
-      price: "¥00,000",
-      place: { ko: "고베", en: "Kobe", ja: "神戸" },
-      size:  { ko: "미정", en: "TBD", ja: "未定" },
-      memo:  { ko: "이것도 고베", en: "Kobe again", ja: "これも神戸" },
-      pos: "tl", videos: ["v3"], shop: null }
+      brand: "Chrome Hearts",
+      title: { ko: "홀스슈 로고 와플 써멀 플로럴 롱슬리브 티셔츠 블랙",
+               en: "Horseshoe Logo Waffle Thermal Floral Long Sleeve T-Shirt Black",
+               ja: "ホースシュー ロゴ ワッフル サーマル フローラル ロングスリーブ Tシャツ ブラック" },
+      price: { ko: "확인 중", en: "To be added", ja: "確認中" },   /* 긴자점에서 산 가격(엔)을 알게 되면 "¥000,000" 으로 바꿉니다 */
+      place: { ko: "크롬하츠 긴자점 (도쿄)", en: "Chrome Hearts Ginza, Tokyo", ja: "クロムハーツ 銀座店" },
+      size:  "L",
+      memo:  { ko: "긴자에서 삼", en: "got it in Ginza", ja: "銀座で購入" },
+      pos: "tr", videos: ["v1"],
+      shop: "https://kream.co.kr/products/462422" }
   ]
 };
